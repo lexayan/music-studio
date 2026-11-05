@@ -21,18 +21,6 @@ CREATE TABLE engineers (
     is_active       boolean NOT NULL DEFAULT true
 );
 
-CREATE TABLE users (
-    id               serial PRIMARY KEY,
-    username         varchar(50) NOT NULL UNIQUE CHECK (length(username) >= 3),
-    full_name        varchar(150) NOT NULL,
-    hashed_password  varchar(255) NOT NULL,
-    role             varchar(20) NOT NULL DEFAULT 'manager'
-                     CHECK (role IN ('admin', 'manager', 'engineer')),
-    is_active        boolean NOT NULL DEFAULT true,
-    engineer_id      integer REFERENCES engineers (id) ON DELETE SET NULL,
-    created_at       timestamptz NOT NULL DEFAULT now()
-);
-
 CREATE TABLE clients (
     id                serial PRIMARY KEY,
     full_name         varchar(150) NOT NULL,
@@ -45,6 +33,21 @@ CREATE TABLE clients (
     created_at        timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_clients_full_name ON clients (full_name);
+
+CREATE TABLE users (
+    id               serial PRIMARY KEY,
+    username         varchar(50) NOT NULL UNIQUE CHECK (length(username) >= 3),
+    full_name        varchar(150) NOT NULL,
+    hashed_password  varchar(255) NOT NULL,
+    role             varchar(20) NOT NULL DEFAULT 'manager'
+                     CHECK (role IN ('admin', 'manager', 'engineer', 'client')),
+    is_active        boolean NOT NULL DEFAULT true,
+    engineer_id      integer REFERENCES engineers (id) ON DELETE SET NULL,
+    client_id        integer UNIQUE REFERENCES clients (id) ON DELETE CASCADE,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    -- учётная запись клиента всегда привязана к карточке клиента, сотрудника — никогда
+    CONSTRAINT user_client_link CHECK ((role = 'client') = (client_id IS NOT NULL))
+);
 
 CREATE TABLE rooms (
     id           serial PRIMARY KEY,
@@ -115,6 +118,7 @@ CREATE TABLE bookings (
     status       varchar(20) NOT NULL DEFAULT 'scheduled'
                  CHECK (status IN ('scheduled', 'confirmed', 'completed', 'cancelled')),
     total_cost   money_amount NOT NULL DEFAULT 0,
+    source       varchar(10) NOT NULL DEFAULT 'staff' CHECK (source IN ('staff', 'client')),
     notes        text,
     created_at   timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT booking_time_order CHECK (end_time > start_time),
@@ -265,6 +269,12 @@ SELECT p.*,
   FROM projects p
   JOIN clients c ON c.id = p.client_id
   LEFT JOIN engineers e ON e.id = p.engineer_id;
+
+-- Клиент с логином личного кабинета.
+CREATE VIEW v_clients AS
+SELECT c.*, u.username AS portal_login
+  FROM clients c
+  LEFT JOIN users u ON u.client_id = c.id;
 
 -- Взаиморасчёты: оказано услуг (проведённые сессии) минус оплачено.
 CREATE VIEW v_client_balances AS

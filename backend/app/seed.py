@@ -37,25 +37,25 @@ def seed_demo(conn: db.Conn) -> None:
 
     eng = [
         add("engineers", full_name="Игорь Соколов", specialization="Запись и сведение",
-            phone="+7 900 111-22-33", email="sokolov@soundstudio.ru", hourly_rate=1500),
+            phone="+7 900 111-22-33", email="sokolov@soundstudio.ru", hourly_rate=50),
         add("engineers", full_name="Анна Лебедева", specialization="Мастеринг",
-            phone="+7 900 222-33-44", email="lebedeva@soundstudio.ru", hourly_rate=2000),
+            phone="+7 900 222-33-44", email="lebedeva@soundstudio.ru", hourly_rate=65),
         add("engineers", full_name="Дмитрий Орлов", specialization="Саунд-дизайн, озвучка",
-            phone="+7 900 333-44-55", email="orlov@soundstudio.ru", hourly_rate=1200),
+            phone="+7 900 333-44-55", email="orlov@soundstudio.ru", hourly_rate=40),
     ]
     rooms = [
         add("rooms", name="Зал A — Live", description="Большой зал для записи живых составов, барабаны",
-            area_m2=45, capacity=8, hourly_rate=2500),
+            area_m2=45, capacity=8, hourly_rate=85),
         add("rooms", name="Зал B — Vocal", description="Вокальная кабина и контрольная комната",
-            area_m2=18, capacity=3, hourly_rate=1500),
+            area_m2=18, capacity=3, hourly_rate=50),
         add("rooms", name="Зал C — Mix", description="Комната сведения и мастеринга",
-            area_m2=20, capacity=2, hourly_rate=1800),
+            area_m2=20, capacity=2, hourly_rate=60),
     ]
     srv = [
         add("services", name="Запись", description="Звукозапись с инженером", price=0, unit="hour"),
-        add("services", name="Сведение трека", description="Сведение одной композиции", price=8000, unit="track"),
-        add("services", name="Мастеринг трека", description="Мастеринг одной композиции", price=4000, unit="track"),
-        add("services", name="Аранжировка", description="Аранжировка под ключ", price=15000, unit="fixed"),
+        add("services", name="Сведение трека", description="Сведение одной композиции", price=270, unit="track"),
+        add("services", name="Мастеринг трека", description="Мастеринг одной композиции", price=135, unit="track"),
+        add("services", name="Аранжировка", description="Аранжировка под ключ", price=500, unit="fixed"),
         add("services", name="Репетиция", description="Аренда зала для репетиции", price=0, unit="hour"),
     ]
     cl = [
@@ -70,12 +70,12 @@ def seed_demo(conn: db.Conn) -> None:
     ]
 
     for name, category, serial, room, status, bought, price in [
-        ("Neumann U87 Ai", "Микрофон", "NU87-0001", rooms[1], "available", date(2023, 3, 10), 320000),
-        ("Shure SM57", "Микрофон", "SM57-0042", rooms[0], "available", None, 12000),
-        ("Universal Audio Apollo x8", "Аудиоинтерфейс", "UA-X8-777", rooms[0], "in_use", None, 290000),
-        ("Yamaha HS8 (пара)", "Мониторы", "HS8-2211", rooms[2], "available", None, 65000),
-        ("Pearl Masters (ударная установка)", "Инструмент", "PRL-5501", rooms[0], "available", None, 210000),
-        ("Avalon VT-737sp", "Преамп", "AV737-19", None, "repair", None, 260000),
+        ("Neumann U87 Ai", "Микрофон", "NU87-0001", rooms[1], "available", date(2023, 3, 10), 10700),
+        ("Shure SM57", "Микрофон", "SM57-0042", rooms[0], "available", None, 400),
+        ("Universal Audio Apollo x8", "Аудиоинтерфейс", "UA-X8-777", rooms[0], "in_use", None, 9700),
+        ("Yamaha HS8 (пара)", "Мониторы", "HS8-2211", rooms[2], "available", None, 2200),
+        ("Pearl Masters (ударная установка)", "Инструмент", "PRL-5501", rooms[0], "available", None, 7000),
+        ("Avalon VT-737sp", "Преамп", "AV737-19", None, "repair", None, 8700),
     ]:
         add("equipment", name=name, category=category, serial_number=serial, room_id=room,
             status=status, purchase_date=bought, price=price)
@@ -114,17 +114,19 @@ def seed_demo(conn: db.Conn) -> None:
     cost = lambda booking_id: db.fetch_value(conn, "SELECT total_cost FROM bookings WHERE id = %s", [booking_id])  # noqa: E731
 
     add("payments", client_id=cl[0], booking_id=bookings[0], amount=cost(bookings[0]), method="card", paid_at=at(-14, 15))
-    add("payments", client_id=cl[1], booking_id=bookings[1], amount=15000, method="cash", paid_at=at(-10, 19),
+    add("payments", client_id=cl[1], booking_id=bookings[1], amount=500, method="cash", paid_at=at(-10, 19),
         comment="Частичная оплата")
     add("payments", client_id=cl[1], booking_id=bookings[2], amount=cost(bookings[2]), method="cash", paid_at=at(-7, 21))
     add("payments", client_id=cl[3], booking_id=bookings[3], amount=cost(bookings[3]), method="transfer",
         paid_at=at(-4, 10), comment="Оплата по счёту №17")
-    add("payments", client_id=cl[2], amount=5000, method="card", paid_at=at(-2, 12), comment="Предоплата за сингл")
+    add("payments", client_id=cl[2], amount=170, method="card", paid_at=at(-2, 12), comment="Предоплата за сингл")
 
     add("users", username="manager", full_name="Ольга Менеджер", role="manager",
         hashed_password=hash_password("manager123"))
     add("users", username="sokolov", full_name="Игорь Соколов", role="engineer", engineer_id=eng[0],
         hashed_password=hash_password("engineer123"))
+    add("users", username="lexa", full_name="Петров Алексей Викторович", role="client", client_id=cl[0],
+        hashed_password=hash_password("client123"))
     print("Демо-данные загружены.")
 
 

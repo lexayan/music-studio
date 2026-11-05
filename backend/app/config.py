@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     studio_timezone: str = "Europe/Moscow"
     # Working hours per day, the base for room utilization in reports.
     work_hours_per_day: int = 12
+    # Online booking rules for the client portal.
+    work_start_hour: int = 10
+    work_end_hour: int = 22
+    booking_horizon_days: int = 60
+    booking_min_lead_hours: int = 2
+    cancel_min_hours: int = 24
+    max_open_online_bookings: int = 5
 
     @property
     def dsn(self) -> str:

@@ -208,6 +208,30 @@ tr.clickable { cursor: pointer; }
 .meter div { height: 100%; background: var(--primary-soft); border-right: 2px solid var(--primary); }
 .meter span { position: absolute; inset: 0; font-size: 12px; display: flex; align-items: center; padding-left: 6px; }
 
+/* ---------- client portal ---------- */
+.portal { min-height: 100vh; display: flex; flex-direction: column; }
+.portal-head { background: var(--sidebar); color: #cfcbe0; display: flex; align-items: center; gap: 24px; padding: 0 24px; flex-wrap: wrap; }
+.portal-head .brand { padding: 12px 0; }
+.portal-head nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.portal-head nav a { padding: 8px 14px; border-radius: 8px; }
+.portal-head nav a:hover { background: #26222f; color: #fff; }
+.portal-head nav a.active { background: var(--primary); color: #fff; }
+.portal-user { display: flex; align-items: center; gap: 8px; padding: 10px 0; flex-wrap: wrap; }
+.portal-content { width: 100%; max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+.portal-card { padding: 16px 18px; margin-bottom: 14px; }
+.portal-note { margin-top: 12px; }
+.room-note { margin: 0; }
+.day-nav { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.slot-btn { font: inherit; padding: 9px 0; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); cursor: pointer; }
+.slot-btn:hover:not(:disabled) { border-color: var(--primary); }
+.slot-btn:disabled { background: #eef0f4; color: #a4a9b8; cursor: not-allowed; text-decoration: line-through; }
+.slot-btn.picked { background: var(--primary); border-color: var(--primary); color: #fff; }
+.time-value { padding: 7px 0; font-weight: 600; }
+.section-title.first { margin-top: 0; }
+.link { color: var(--primary); font-weight: 600; }
+.small-note { font-size: 12px; margin: 0 !important; }
+
 @media (max-width: 900px) {
   .app { flex-direction: column; }
   .sidebar { width: 100%; height: auto; position: static; }

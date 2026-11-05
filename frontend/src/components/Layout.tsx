@@ -7,7 +7,7 @@ const NAV = [
   { to: "/bookings", label: "Бронирования", icon: "▦" },
   { to: "/projects", label: "Проекты", icon: "♫" },
   { to: "/clients", label: "Клиенты", icon: "☺" },
-  { to: "/payments", label: "Оплаты", icon: "₽" },
+  { to: "/payments", label: "Оплаты", icon: "Br" },
   { to: "/rooms", label: "Залы", icon: "▣" },
   { to: "/engineers", label: "Звукорежиссёры", icon: "🎧" },
   { to: "/equipment", label: "Оборудование", icon: "🎛" },

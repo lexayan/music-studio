@@ -68,3 +68,9 @@ def schema_exists(conn: Conn) -> bool:
 
 def create_schema(conn: Conn) -> None:
     conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
+
+
+def upgrade_schema(conn: Conn) -> None:
+    """Bring a database created before the client portal up to date."""
+    if fetch_value(conn, "SELECT to_regclass('public.v_clients') IS NULL"):
+        conn.execute((SCHEMA_FILE.parent / "001_client_portal.sql").read_text(encoding="utf-8"))

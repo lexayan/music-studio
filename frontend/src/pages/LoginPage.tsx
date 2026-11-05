@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { ErrorBox } from "../components/ui";
 
@@ -41,6 +41,7 @@ export default function LoginPage() {
         </label>
         <ErrorBox error={error} />
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Вход…" : "Войти"}</button>
+        <p className="muted">Клиент студии? <Link className="link" to="/register">Зарегистрироваться</Link></p>
       </form>
     </div>
   );

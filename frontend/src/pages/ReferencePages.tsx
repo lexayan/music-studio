@@ -1,5 +1,7 @@
+import { useState, type FormEvent } from "react";
+import { api } from "../api";
 import EntityPage from "../components/EntityPage";
-import { Badge } from "../components/ui";
+import { Badge, ErrorBox, FormField, Modal } from "../components/ui";
 import {
   EQUIPMENT_STATUS, PAYMENT_METHOD, ROLE, SERVICE_UNIT, fmtDate, fmtDateTime, fmtMoney, toOptions,
 } from "../format";
@@ -9,17 +11,58 @@ type Any = { id: number } & Record<string, any>;
 
 const yesNo = (v: boolean) => (v ? <Badge kind="ok">Да</Badge> : <Badge kind="muted">Нет</Badge>);
 
-export function ClientsPage() {
+function ClientAccountModal({ client, onClose, onSaved }: { client: Any; onClose: () => void; onSaved: () => void }) {
+  const [username, setUsername] = useState<string>(client.portal_login ?? "");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.post(`/clients/${client.id}/account`, { username, password });
+      onSaved();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
   return (
+    <Modal title={`Личный кабинет: ${client.full_name}`} onClose={onClose}>
+      <form className="form-grid" onSubmit={submit}>
+        <FormField field={{ name: "username", label: "Логин (латиницей)", required: true, full: true }}
+          value={username} onChange={(v) => setUsername(String(v))} />
+        <FormField field={{ name: "password", label: "Временный пароль (не менее 6 символов)", type: "password", required: true, full: true }}
+          value={password} onChange={(v) => setPassword(String(v))} />
+        <p className="muted full">Передайте логин и пароль клиенту лично. Сменить пароль он сможет в кабинете.</p>
+        <div className="full"><ErrorBox error={error} /></div>
+        <div className="form-actions full">
+          <button type="button" className="btn" onClick={onClose}>Отмена</button>
+          <button type="submit" className="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export function ClientsPage() {
+  const [account, setAccount] = useState<{ client: Any; reload: () => void } | null>(null);
+  return (
+    <>
     <EntityPage<Any>
       title="Клиенты"
       endpoint="/clients"
+      rowActions={(row, reload) => (
+        <button className="btn btn-sm" onClick={() => setAccount({ client: row, reload })}>
+          {row.portal_login ? "Сбросить вход" : "Выдать вход"}
+        </button>
+      )}
       columns={[
         { key: "full_name", label: "ФИО / название" },
         { key: "stage_name", label: "Псевдоним", render: (r) => r.stage_name || "—" },
         { key: "phone", label: "Телефон", render: (r) => r.phone || "—" },
         { key: "email", label: "E-mail", render: (r) => r.email || "—" },
         { key: "discount_percent", label: "Скидка", align: "right", render: (r) => `${r.discount_percent}%` },
+        { key: "portal_login", label: "Кабинет", render: (r) => r.portal_login || "—" },
       ]}
       fields={[
         { name: "full_name", label: "ФИО / название", required: true, full: true },
@@ -31,6 +74,14 @@ export function ClientsPage() {
       ]}
       defaults={{ discount_percent: 0 }}
     />
+    {account && (
+      <ClientAccountModal
+        client={account.client}
+        onClose={() => setAccount(null)}
+        onSaved={() => { account.reload(); setAccount(null); }}
+      />
+    )}
+    </>
   );
 }
 
@@ -49,7 +100,7 @@ export function EngineersPage() {
       fields={[
         { name: "full_name", label: "ФИО", required: true, full: true },
         { name: "specialization", label: "Специализация", required: true },
-        { name: "hourly_rate", label: "Ставка в час, ₽", type: "number", min: 0, step: "0.01" },
+        { name: "hourly_rate", label: "Ставка в час, Br", type: "number", min: 0, step: "0.01" },
         { name: "phone", label: "Телефон" },
         { name: "email", label: "E-mail", type: "email" },
         { name: "is_active", label: "Работает в студии", type: "checkbox" },
@@ -74,7 +125,7 @@ export function RoomsPage() {
       ]}
       fields={[
         { name: "name", label: "Название", required: true, full: true },
-        { name: "hourly_rate", label: "Цена аренды в час, ₽", type: "number", min: 0, step: "0.01" },
+        { name: "hourly_rate", label: "Цена аренды в час, Br", type: "number", min: 0, step: "0.01" },
         { name: "capacity", label: "Вместимость, чел.", type: "number", min: 1 },
         { name: "area_m2", label: "Площадь, м²", type: "number", min: 0 },
         { name: "is_active", label: "Доступен для бронирования", type: "checkbox" },
@@ -108,7 +159,7 @@ export function EquipmentPage() {
         { name: "room_id", label: "Зал", type: "select" },
         { name: "status", label: "Состояние", type: "select", required: true, options: toOptions(EQUIPMENT_STATUS) },
         { name: "purchase_date", label: "Дата покупки", type: "date" },
-        { name: "price", label: "Стоимость, ₽", type: "number", min: 0, step: "0.01" },
+        { name: "price", label: "Стоимость, Br", type: "number", min: 0, step: "0.01" },
       ]}
       refs={{ room_id: { endpoint: "/rooms", label: (r) => String(r.name) } }}
       defaults={{ status: "available" }}
@@ -130,7 +181,7 @@ export function ServicesPage() {
       ]}
       fields={[
         { name: "name", label: "Название", required: true, full: true },
-        { name: "price", label: "Цена, ₽", type: "number", min: 0, step: "0.01" },
+        { name: "price", label: "Цена, Br", type: "number", min: 0, step: "0.01" },
         { name: "unit", label: "Единица", type: "select", required: true, options: toOptions(SERVICE_UNIT) },
         { name: "is_active", label: "Активна", type: "checkbox" },
         { name: "description", label: "Описание", type: "textarea" },
@@ -157,7 +208,7 @@ export function PaymentsPage() {
       fields={[
         { name: "client_id", label: "Клиент", type: "select", required: true, full: true },
         { name: "booking_id", label: "Бронирование", type: "select", full: true },
-        { name: "amount", label: "Сумма, ₽", type: "number", required: true, min: 0.01, step: "0.01" },
+        { name: "amount", label: "Сумма, Br", type: "number", required: true, min: 0.01, step: "0.01" },
         { name: "method", label: "Способ оплаты", type: "select", required: true, options: toOptions(PAYMENT_METHOD) },
         { name: "comment", label: "Комментарий", type: "textarea" },
       ]}

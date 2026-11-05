@@ -12,6 +12,7 @@ CONSTRAINT_MESSAGES = {
     "client_discount_range": "Скидка должна быть от 0 до 100 %",
     "project_dates_order": "Дедлайн не может быть раньше даты начала",
     "users_username_key": "Пользователь с таким логином уже существует",
+    "user_client_link": "Роль «Клиент» выдаётся только вместе с карточкой клиента: через регистрацию или раздел «Клиенты»",
     "rooms_name_key": "Зал с таким названием уже существует",
     "services_name_key": "Услуга с таким названием уже существует",
     "equipment_serial_number_key": "Оборудование с таким серийным номером уже есть",
@@ -37,7 +38,7 @@ FIELD_LABELS = {
     "full_name": "ФИО", "stage_name": "Сценическое имя", "phone": "Телефон", "email": "E-mail",
     "discount_percent": "Скидка", "hourly_rate": "Ставка", "price": "Цена", "amount": "Сумма",
     "name": "Название", "title": "Название", "capacity": "Вместимость", "area_m2": "Площадь",
-    "username": "Логин", "password": "Пароль", "start_time": "Начало", "end_time": "Окончание",
+    "username": "Логин", "password": "Пароль", "old_password": "Текущий пароль", "new_password": "Новый пароль", "start_time": "Начало", "end_time": "Окончание",
     "client_id": "Клиент", "room_id": "Зал", "category": "Категория", "specialization": "Специализация",
 }
 
@@ -54,6 +55,8 @@ def _explain(err: dict) -> str:
         return f"значение должно быть {op} {limit}"
     if kind == "value_error":
         return "некорректный адрес электронной почты" if "email" in msg else msg.removeprefix("Value error, ")
+    if kind == "string_pattern_mismatch":
+        return "неверный формат"
     if kind == "literal_error":
         return "недопустимое значение"
     if kind.endswith("_parsing") or kind.endswith("_type"):

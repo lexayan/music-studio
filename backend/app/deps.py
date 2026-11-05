@@ -14,7 +14,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 DB = Annotated[Conn, Depends(get_db)]
 
 
-def get_current_user(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> dict:
+def get_auth_user(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> dict:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Не удалось проверить учётные данные",
@@ -30,7 +30,24 @@ def get_current_user(db: DB, token: Annotated[str, Depends(oauth2_scheme)]) -> d
     return user
 
 
+AuthUser = Annotated[dict, Depends(get_auth_user)]
+
+
+def get_current_user(user: AuthUser) -> dict:
+    """Studio staff only: every staff endpoint goes through here, so clients are shut out by default."""
+    if user["role"] == "client":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Недостаточно прав для операции")
+    return user
+
+
+def get_client_user(user: AuthUser) -> dict:
+    if user["role"] != "client":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Раздел доступен только клиентам")
+    return user
+
+
 CurrentUser = Annotated[dict, Depends(get_current_user)]
+ClientUser = Annotated[dict, Depends(get_client_user)]
 
 
 def require_roles(*roles: str) -> Callable[[dict], dict]:

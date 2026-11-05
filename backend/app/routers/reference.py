@@ -3,7 +3,7 @@ from .. import schemas
 from ..crud import build_crud_router
 
 clients = build_crud_router(
-    prefix="/api/clients", tag="Клиенты", table="clients", label="Клиент",
+    prefix="/api/clients", tag="Клиенты", table="clients", source="v_clients", label="Клиент",
     create_schema=schemas.ClientCreate, update_schema=schemas.ClientUpdate, read_schema=schemas.ClientRead,
     search_fields=("full_name", "stage_name", "phone", "email"), order_by="full_name",
 )

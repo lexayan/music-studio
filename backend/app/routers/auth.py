@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from .. import schemas
-from ..db import fetch_one
-from ..deps import DB, CurrentUser
-from ..security import create_access_token, verify_password
+from ..db import fetch_one, update
+from ..deps import DB, AuthUser
+from ..security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["Авторизация"])
 
@@ -22,5 +22,12 @@ def login(db: DB, form: Annotated[OAuth2PasswordRequestForm, Depends()]):
 
 
 @router.get("/me", response_model=schemas.UserRead)
-def me(user: CurrentUser):
+def me(user: AuthUser):
     return user
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(payload: schemas.PasswordChange, db: DB, user: AuthUser):
+    if not verify_password(payload.old_password, user["hashed_password"]):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Текущий пароль указан неверно")
+    update(db, "users", user["id"], {"hashed_password": hash_password(payload.new_password)})

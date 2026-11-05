@@ -1,4 +1,4 @@
-export type Role = "admin" | "manager" | "engineer";
+export type Role = "admin" | "manager" | "engineer" | "client";
 
 export interface User {
   id: number;
@@ -7,6 +7,7 @@ export interface User {
   role: Role;
   is_active: boolean;
   engineer_id: number | null;
+  client_id: number | null;
   created_at: string;
 }
 
@@ -58,6 +59,7 @@ export interface Booking {
   end_time: string;
   status: BookingStatus;
   total_cost: string;
+  source: "staff" | "client";
   notes: string | null;
   client: { id: number; full_name: string; stage_name: string | null };
   room: { id: number; name: string };

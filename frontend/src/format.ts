@@ -1,6 +1,10 @@
-const money = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
-
-export const fmtMoney = (v: string | number | null | undefined) => (v == null ? "—" : money.format(Number(v)));
+export const fmtMoney = (v: string | number | null | undefined) => {
+  if (v == null) return "—";
+  const n = Number(v);
+  // Kopecks only when there are any: "85 Br", but "242,25 Br".
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return `${n.toLocaleString("ru-RU", { minimumFractionDigits: digits, maximumFractionDigits: 2 })} Br`;
+};
 
 export const fmtDate = (iso: string | null | undefined) =>
   iso ? new Date(iso.length === 10 ? `${iso}T00:00` : iso).toLocaleDateString("ru-RU") : "—";
@@ -69,7 +73,7 @@ export const SERVICE_UNIT: Record<string, string> = { hour: "за час", track
 
 export const PAYMENT_METHOD: Record<string, string> = { cash: "Наличные", card: "Карта", transfer: "Перевод" };
 
-export const ROLE: Record<string, string> = { admin: "Администратор", manager: "Менеджер", engineer: "Звукорежиссёр" };
+export const ROLE: Record<string, string> = { admin: "Администратор", manager: "Менеджер", engineer: "Звукорежиссёр", client: "Клиент" };
 
 export const toOptions = (map: Record<string, string>) => Object.entries(map).map(([value, label]) => ({ value, label }));
 

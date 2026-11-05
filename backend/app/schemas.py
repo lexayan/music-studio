@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
-Role = Literal["admin", "manager", "engineer"]
+Role = Literal["admin", "manager", "engineer", "client"]
 EquipmentStatus = Literal["available", "in_use", "repair", "decommissioned"]
 ServiceUnit = Literal["hour", "track", "fixed"]
 ProjectStatus = Literal["planned", "in_progress", "mixing", "mastering", "completed", "cancelled"]
@@ -46,6 +46,7 @@ class UserUpdate(BaseModel):
 
 class UserRead(UserBase, ORM):
     id: int
+    client_id: int | None = None
     created_at: datetime
 
 
@@ -73,6 +74,7 @@ class ClientRead(ClientBase, ORM):
     id: int
     email: str | None = None  # validated on input only, so legacy rows never break listing
     created_at: datetime
+    portal_login: str | None = None
 
 
 class ClientRef(ORM):
@@ -305,6 +307,7 @@ class BookingRead(ORM):
     end_time: datetime
     status: BookingStatus
     total_cost: Decimal
+    source: str = "staff"
     notes: str | None
     created_at: datetime
     client: ClientRef
@@ -349,3 +352,106 @@ class PaymentRead(PaymentBase, ORM):
     id: int
     paid_at: datetime
     client: ClientRef
+
+
+# ---------- client portal ----------
+
+Username = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9._-]+$")
+Password = Field(min_length=6, max_length=72)
+
+
+class ClientRegister(BaseModel):
+    username: str = Username
+    password: str = Password
+    full_name: str = Field(min_length=1, max_length=150)
+    stage_name: str | None = Field(default=None, max_length=150)
+    phone: str = Field(pattern=r"^[0-9+() -]{5,30}$")
+    email: EmailStr | None = None
+
+
+class ClientAccountSet(BaseModel):
+    username: str = Username
+    password: str = Password
+
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str = Password
+
+
+class CatalogRoom(ORM):
+    id: int
+    name: str
+    description: str | None
+    capacity: int
+    hourly_rate: Decimal
+
+
+class CatalogEngineer(ORM):
+    id: int
+    full_name: str
+    specialization: str
+    hourly_rate: Decimal
+
+
+class CatalogService(ORM):
+    id: int
+    name: str
+    description: str | None
+    price: Decimal
+    unit: ServiceUnit
+
+
+class PortalCatalog(BaseModel):
+    rooms: list[CatalogRoom]
+    engineers: list[CatalogEngineer]
+    services: list[CatalogService]
+
+
+class PortalSlot(BaseModel):
+    start_time: datetime
+    end_time: datetime
+    available: bool
+
+
+class PortalBookingCreate(BaseModel):
+    room_id: int
+    service_id: int
+    engineer_id: int | None = None
+    start_time: datetime
+    end_time: datetime
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class PortalBooking(ORM):
+    """No staff notes and no client block here: the portal shows only what the client needs."""
+    id: int
+    start_time: datetime
+    end_time: datetime
+    status: BookingStatus
+    source: str
+    total_cost: Decimal
+    room: RoomRef
+    engineer: EngineerRef | None = None
+    service: ServiceRef | None = None
+    project: ProjectRef | None = None
+    can_cancel: bool
+
+
+class PortalPayment(ORM):
+    id: int
+    booking_id: int | None
+    amount: Decimal
+    method: PaymentMethod
+    paid_at: datetime
+
+
+class PortalAccount(ORM):
+    full_name: str
+    stage_name: str | None
+    phone: str | None
+    email: str | None
+    discount_percent: int
+    billed: Decimal
+    paid: Decimal
+    debt: Decimal

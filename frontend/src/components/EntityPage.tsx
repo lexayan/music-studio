@@ -28,12 +28,14 @@ interface Props<T extends Row> {
   toPayload?: (data: Record<string, unknown>, editing: boolean) => Record<string, unknown>;
   editable?: boolean;
   searchable?: boolean;
+  /** Extra buttons in a row; `reload` refreshes the table after their action. */
+  rowActions?: (row: T, reload: () => void) => ReactNode;
   /** Fields required only when creating (e.g. password). */
   createOnly?: string[];
 }
 
 export default function EntityPage<T extends Row>({
-  title, endpoint, columns, fields, refs = {}, defaults = {}, toPayload, editable, searchable = true, createOnly = [],
+  title, endpoint, columns, fields, refs = {}, defaults = {}, toPayload, editable, searchable = true, createOnly = [], rowActions,
 }: Props<T>) {
   const { canEdit } = useAuth();
   const allowEdit = editable ?? canEdit;
@@ -149,6 +151,7 @@ export default function EntityPage<T extends Row>({
                 ))}
                 {allowEdit && (
                   <td className="row-actions">
+                    {rowActions?.(row, load)}
                     <button className="btn btn-sm" onClick={() => openEdit(row)}>Изменить</button>
                     <button className="btn btn-sm btn-danger" onClick={() => remove(row)}>Удалить</button>
                   </td>

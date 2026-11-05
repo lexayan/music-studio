@@ -8,7 +8,7 @@ from psycopg import errors
 from . import db
 from .config import settings
 from .errors import check_error_handler, integrity_error_handler, validation_error_handler
-from .routers import auth, bookings, payments, projects, reference, reports, users
+from .routers import auth, bookings, payments, portal, projects, reference, reports, users
 from .security import hash_password
 
 
@@ -17,6 +17,7 @@ def init_db() -> None:
     with db.connect() as conn:
         if not db.schema_exists(conn):
             db.create_schema(conn)
+        db.upgrade_schema(conn)
         if db.fetch_value(conn, "SELECT count(*) FROM users") == 0:
             db.insert(conn, "users", {
                 "username": "admin", "full_name": "Администратор", "role": "admin",
@@ -49,7 +50,7 @@ app.add_exception_handler(errors.CheckViolation, check_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 
 for r in (auth.router, users.router, *reference.routers, projects.router,
-          bookings.router, payments.router, reports.router):
+          bookings.router, payments.router, reports.router, portal.router, portal.accounts):
     app.include_router(r)
 
 

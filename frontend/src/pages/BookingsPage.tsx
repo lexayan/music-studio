@@ -185,7 +185,10 @@ export default function BookingsPage() {
                   <td>{b.room.name}</td>
                   <td>{b.engineer?.full_name ?? "—"}</td>
                   <td>{b.service?.name ?? "—"}</td>
-                  <td><Badge kind={statusKind[b.status]}>{BOOKING_STATUS[b.status]}</Badge></td>
+                  <td>
+                    <Badge kind={statusKind[b.status]}>{BOOKING_STATUS[b.status]}</Badge>
+                    {b.source === "client" && <> <Badge kind="warn">Онлайн</Badge></>}
+                  </td>
                   <td className="num">{fmtMoney(b.total_cost)}</td>
                 </tr>
               ))}
@@ -281,6 +284,7 @@ function BookingDetails({ booking: b, canEdit, canChangeStatus, onClose, onEdit,
     <Modal title={`Бронирование №${b.id}`} onClose={onClose}>
       <dl className="details">
         <dt>Статус</dt><dd><Badge kind={statusKind[b.status]}>{BOOKING_STATUS[b.status]}</Badge></dd>
+        <dt>Источник</dt><dd>{b.source === "client" ? "Онлайн-запись клиента" : "Создана сотрудником"}</dd>
         <dt>Время</dt><dd>{fmtDateTime(b.start_time)} – {fmtTime(b.end_time)}</dd>
         <dt>Клиент</dt><dd>{b.client.full_name}{b.client.stage_name && ` (${b.client.stage_name})`}</dd>
         <dt>Зал</dt><dd>{b.room.name}</dd>

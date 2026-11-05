@@ -6,6 +6,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
+  register: (data: Record<string, unknown>) => Promise<void>;
   logout: () => void;
   canEdit: boolean;
 }
@@ -31,6 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await api.get<User>("/auth/me"));
   }, []);
 
+  const register = useCallback(async (data: Record<string, unknown>) => {
+    const { access_token } = await api.post<{ access_token: string }>("/portal/register", data);
+    tokenStore.set(access_token);
+    setUser(await api.get<User>("/auth/me"));
+  }, []);
+
   const logout = useCallback(() => {
     tokenStore.clear();
     setUser(null);
@@ -38,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const canEdit = user?.role === "admin" || user?.role === "manager";
 
-  return <AuthContext.Provider value={{ user, loading, login, logout, canEdit }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, register, logout, canEdit }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
